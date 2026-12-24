@@ -11,7 +11,7 @@ Placeholders: `OWNER` is your GitHub user or org, `SITE` your public site URL (n
 ## 0. Decide first
 
 - **Repo name.** Suggested: `sitewarm/demo-regression` (public). Keep it public so outreach readers can open the Checks.
-- **Cache-only case.** With the pinned v1.1.0 it turns the Check **red** (HIT to not HIT counts as a regression). Run it only after the "red only on real breakage" release is out and the SHA in `.github/workflows/sitewarm.yml` is bumped, or accept a red Check for a cache change and say so.
+- **Cache-only case.** With the pinned v1.1.1 it turns the Check **red** (HIT to not HIT counts as a regression). Run it only after the "red only on real breakage" release is out and the SHA in `.github/workflows/sitewarm.yml` is bumped, or accept a red Check for a cache change and say so.
 - **Host checks.** Deployment protection / password protection on the host must be off for the production URL, or Sitewarm sees a login wall.
 
 ## 1. Create the repository and push the baseline only

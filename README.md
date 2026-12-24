@@ -19,7 +19,7 @@ Run `git log --reverse --oneline` to see them in order.
 
 Side branch `demo/cache-only` (one commit on top of #4): `chore: stop caching HTML at the edge` changes `Cache-Control` on every page to `no-store`. Nothing breaks for visitors and every page stays indexable, but pages stop being served from the CDN cache.
 
-- The Action's default `fail-on` in the pinned release (v1.1.0) is `5xx,noindex,regression`, and a page that was a cache HIT and no longer is counts as a regression, so this change is **expected to turn the Check red under v1.1.0**.
+- The Action's default `fail-on` in the pinned release (v1.1.1) is `5xx,noindex,regression`, and a page that was a cache HIT and no longer is counts as a regression, so this change is **expected to turn the Check red under v1.1.1**.
 - A newer, unreleased default is being prepared that turns the Check red only for real breakage (5xx, `noindex`, unreachable) and reports cache issues as a warning. Once it is released and pinned here, the same commit is expected to show as a warning (neutral), not red.
 - Which page states a given CDN reports as HIT or MISS depends on the platform, so the exact wording of this case is verified only after a real run.
 
@@ -53,7 +53,7 @@ Full commands are in [OWNER-STEPS.md](OWNER-STEPS.md). Other hosts: the Action o
 
 ## Security notes
 
-- **Pinned by full commit SHA.** The Action is referenced as `sitewarm/action@df9d9a9c2ae8a78361d363142180e24c0c154f7b # v1.1.0` and `actions/checkout` by SHA too. A moved tag cannot change what runs. Let Dependabot propose updates.
+- **Pinned by full commit SHA.** The Action is referenced as `sitewarm/action@b7c642b2d64b46afb8f145b5819331b0ee484d8d # v1.1.1` and `actions/checkout` by SHA too. A moved tag cannot change what runs. Let Dependabot propose updates.
 - **Minimal permissions.** The workflow sets `permissions: {}` at the top and gives the single job only `contents: read`, `checks: write` and `deployments: read`. It runs on `deployment_status`, never on `pull_request`, so fork pull requests get no secrets and cannot trigger it.
 - **One secret.** `SITEWARM_SITE_TOKEN`, a Sitewarm site token. No cloud credentials, no deploy keys. The Action masks the token in logs, keeps it off command lines, and sends it only to the receipt endpoint over HTTPS without following redirects.
 - **No write access to your site.** The Action only reads public pages and writes a GitHub Check. `receipt-fail-on` defaults to `never`, so Sitewarm being unreachable cannot fail your deploy.
@@ -66,7 +66,7 @@ Only when `site-token` is set, after the check, to `https://sitewarm.dev/api/ing
 - repository name, commit SHA and ref, run id, environment, CLI version, the runner's point of presence;
 - for each checked URL: the URL, HTTP status, cache state, indexability, canonical URL, TTFB, and whether it was warmed.
 
-Not sent: header values, cookies, page bodies. Other network traffic from the runner: requests to the pages you listed on your own site, the GitHub API (previous deployments and Checks, with the workflow token) and the CLI download from GitHub releases. This is based on the Action's README and `action.yml` at v1.1.0; the server side of Sitewarm is not covered here.
+Not sent: header values, cookies, page bodies. Other network traffic from the runner: requests to the pages you listed on your own site, the GitHub API (previous deployments and Checks, with the workflow token) and the CLI download from GitHub releases. This is based on the Action's README and `action.yml` at v1.1.1; the server side of Sitewarm is not covered here.
 
 ## Limits
 
