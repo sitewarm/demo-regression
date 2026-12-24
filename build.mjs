@@ -16,6 +16,9 @@ const siteUrl = (
 const commit =
   process.env.VERCEL_GIT_COMMIT_SHA || process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || 'local';
 
+// Only the production build should be indexable.
+const robots = process.env.SITE_ENV === 'production' ? 'index,follow' : 'noindex,nofollow';
+
 const layout = await readFile(new URL('src/layout.html', root), 'utf8');
 
 function fill(template, values) {
@@ -56,6 +59,7 @@ for (const page of pages) {
   const html = fill(layout, {
     title: page.title,
     description: page.description,
+    robots,
     canonical: siteUrl + page.path,
     nav,
     content: page.body,
