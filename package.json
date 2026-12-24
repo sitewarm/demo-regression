@@ -1,0 +1,11 @@
+{
+  "name": "demo-regression",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tiny static site used to demonstrate the Sitewarm GitHub Action catching a deploy regression.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

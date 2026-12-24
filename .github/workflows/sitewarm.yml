@@ -1,0 +1,30 @@
+name: sitewarm
+
+# Runs after the host (Vercel or Cloudflare Pages) reports a successful deployment.
+# Workflows for deployment_status run from the default branch, so this file must be on main.
+# For hosts that create no GitHub deployment (for example CloudFront), see examples/sitewarm-push.yml.
+on:
+  deployment_status:
+
+# Nothing is granted by default; the job asks only for what the Check needs.
+permissions: {}
+
+jobs:
+  receipt:
+    # The action also skips anything that is not a successful production deployment; this saves a runner.
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read # read .github/sitewarm-urls.csv
+      checks: write # publish the "sitewarm" Check
+      deployments: read # find the previous production deploy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: sitewarm/action@df9d9a9c2ae8a78361d363142180e24c0c154f7b # v1.1.0
+        with:
+          site-url: ${{ vars.SITEWARM_SITE_URL }}
+          urls-file: .github/sitewarm-urls.csv
+          site-token: ${{ secrets.SITEWARM_SITE_TOKEN }}

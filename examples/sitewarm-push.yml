@@ -1,0 +1,48 @@
+# Push-triggered variant. NOT active: it lives outside .github/workflows.
+# Copy it to .github/workflows/ (and delete sitewarm.yml) when your host creates no GitHub deployment
+# events, for example CloudFront behind your own deploy job.
+#
+# Differences from the deployment_status variant:
+#  - It waits until the site serves this commit (build.txt contains the commit SHA) before checking.
+#  - With no GitHub deployments, the Check itself has no "previous deploy" to compare with, so every
+#    Check reads as a baseline. The deploy history kept by Sitewarm (site-token) still compares each
+#    receipt with the previous one. If you deploy from your own job, create a GitHub deployment for
+#    the production environment to get the comparison inside the Check as well.
+name: sitewarm
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  receipt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      checks: write
+      deployments: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Replace with `needs: <your deploy job>` when the deploy runs in this same workflow.
+      - name: Wait until the site serves this commit
+        env:
+          SITE_URL: ${{ vars.SITEWARM_SITE_URL }}
+        run: |
+          for i in $(seq 1 40); do
+            live="$(curl -fsS --max-time 10 "$SITE_URL/build.txt" || true)"
+            [ "$live" = "$GITHUB_SHA" ] && exit 0
+            sleep 15
+          done
+          echo "::error::The site did not serve commit $GITHUB_SHA within 10 minutes."
+          exit 1
+      - uses: sitewarm/action@df9d9a9c2ae8a78361d363142180e24c0c154f7b # v1.1.0
+        with:
+          site-url: ${{ vars.SITEWARM_SITE_URL }}
+          urls-file: .github/sitewarm-urls.csv
+          site-token: ${{ secrets.SITEWARM_SITE_TOKEN }}
