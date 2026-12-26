@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: sitewarm/action@b7c642b2d64b46afb8f145b5819331b0ee484d8d # v1.1.1
+      - uses: sitewarm/action@307c314730b35ffba70660b50e0565a5e38d8970 # v1.2.0
         with:
           site-url: ${{ vars.SITEWARM_SITE_URL }}
           urls-file: .github/sitewarm-urls.csv
