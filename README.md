@@ -32,9 +32,10 @@ src/layout.html               shared page shell
 src/pages/*.html              5 pages (index, coffee, brewing-guide, blog, about)
 src/static/                   style.css and the Cloudflare Pages _headers file
 vercel.json                   build command, output directory, cache headers (Vercel)
-.github/workflows/sitewarm.yml        the Action, run after each production deployment
+.github/workflows/sitewarm.yml        the Action, run on every push to main (and on demand)
 .github/sitewarm-urls.csv             the pages to check, most important first
-examples/sitewarm-push.yml            push-triggered variant for hosts without GitHub deployments (not active)
+examples/sitewarm-push.yml            generic push-triggered variant (not active; the active workflow is based on it)
+examples/sitewarm-deployment-status.yml  variant for hosts that create GitHub deployments (not active)
 OWNER-STEPS.md                step-by-step setup, for whoever publishes this repo
 ```
 
@@ -48,12 +49,14 @@ You need a GitHub account, a Vercel or Cloudflare account, and a [Sitewarm](http
 4. In the GitHub repository: variable `SITEWARM_SITE_URL` (for example `https://your-project.vercel.app`, no path) and, only if you have a token, secret `SITEWARM_SITE_TOKEN`.
 5. Merge the demo branches in the order of OWNER-STEPS step 5, waiting for each deploy and Check. Open the `sitewarm` Check on the regression merge.
 
-Full commands are in [OWNER-STEPS.md](OWNER-STEPS.md). Other hosts: the Action only needs a public URL. For CloudFront, or any host that creates no GitHub deployment events, use `examples/sitewarm-push.yml`.
+Full commands are in [OWNER-STEPS.md](OWNER-STEPS.md). Other hosts: the Action only needs a public URL. The active workflow runs on every push to `main` and waits until the site serves that commit (`/build.txt`), because the Vercel project here creates no GitHub Deployments. For a host that does create them (Cloudflare Pages), use `examples/sitewarm-deployment-status.yml`.
+
+**What this means for the Checks.** With no GitHub deployments the Check has no "previous deploy" to compare with, so each Check is a baseline of the pages as they are live. The red/green verdict still holds per step (5xx, 4xx, `noindex` are red; a cache change is a neutral warning). To re-run on the current `main`: Actions, `sitewarm`, Run workflow.
 
 ## Security notes
 
 - **Pinned by full commit SHA.** The Action is referenced as `sitewarm/action@307c314730b35ffba70660b50e0565a5e38d8970 # v1.2.0` and `actions/checkout` by SHA too. A moved tag cannot change what runs. Let Dependabot propose updates.
-- **Minimal permissions.** The workflow sets `permissions: {}` at the top and gives the single job only `contents: read`, `checks: write` and `deployments: read`. It runs on `deployment_status`, never on `pull_request`, so fork pull requests get no secrets and cannot trigger it.
+- **Minimal permissions.** The workflow sets `permissions: {}` at the top and gives the single job only `contents: read`, `checks: write` and `deployments: read`. It runs on `push` to `main` and `workflow_dispatch`, never on `pull_request`, so fork pull requests get no secrets and cannot trigger it.
 - **One optional secret.** `SITEWARM_SITE_TOKEN`, a Sitewarm site token. This demo runs without it (local mode): an empty or unset secret is passed as an empty input and the Action skips the receipt step, so nothing is sent to Sitewarm and the job does not fail. The deploy history is added later by setting the secret. No cloud credentials, no deploy keys. The Action masks the token in logs, keeps it off command lines, and sends it only to the receipt endpoint over HTTPS without following redirects.
 - **No write access to your site.** The Action only reads public pages and writes a GitHub Check. `receipt-fail-on` defaults to `never`, so Sitewarm being unreachable cannot fail your deploy.
 - **The CLI is pinned too.** The Action downloads the Sitewarm CLI from its GitHub release and verifies a SHA-256 that is pinned inside the Action before running it.

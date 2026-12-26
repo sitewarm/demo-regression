@@ -29,9 +29,9 @@ This pushes commit 1 (baseline) as `main`, so the first deploy is the baseline. 
 
 **Cloudflare Pages**: Workers & Pages, Create, Pages, connect the repo. Build command `npm run build`, build output directory `dist`, production branch `main`, environment variable `SITE_URL` = `SITE`. Set it as `NODE_VERSION` = `20` if the build asks.
 
-Both create GitHub `deployment_status` events, which is what the workflow listens to. If you connect both to the same repo, each deploy triggers its own Check; give each its own repo copy if you want clean per-platform screenshots.
+This project's Vercel deployments create no GitHub Deployments (only commit statuses), so the workflow is **push-triggered**: it runs on every push to `main` (and on demand), waits until `/build.txt` on the live site holds the pushed commit SHA, then posts the Check. Cloudflare Pages does create deployments; to use `deployment_status` there, copy `examples/sitewarm-deployment-status.yml` over `.github/workflows/sitewarm.yml`.
 
-CloudFront: use `examples/sitewarm-push.yml` instead (see its header comment) and deploy `dist/` with your own job.
+CloudFront: the push-triggered workflow works as is (see the header of `examples/sitewarm-push.yml`); deploy `dist/` with your own job.
 
 ## 3. Add the site in Sitewarm (optional, later)
 
@@ -68,7 +68,11 @@ Open each PR only when the previous one is merged and its Check is finished. `de
 
 Requirements: variable `SITEWARM_SITE_URL` = `https://demo-regression.vercel.app` (no path) must exist before step 1, or the Check cannot post. `SITEWARM_SITE_TOKEN` is NOT required: with it unset the workflow still passes an empty `site-token`, the Action runs in local mode and skips the receipt step (verified in the Action's `action.yml` at v1.2.0: the receipt step runs only when `site-token` is non-empty, and `receipt-fail-on` defaults to `never`). The Check verdicts in the table are the same with or without a token. Host deployment protection must be off.
 
-A branch push alone creates only a preview deployment, which the Action skips (it runs for `production` only).
+The workflow runs only on pushes to `main`; a push to a branch does not trigger it.
+
+**No deploy comparison.** With no GitHub deployments the Check has no "previous deploy", so each Check is a baseline of the live pages. The red/green verdict per step still holds (the table in step 5 stays valid; "pages recovered" comes only from Sitewarm deploy history, which needs a site token).
+
+**Re-run on current `main`:** GitHub, Actions, `sitewarm`, Run workflow, branch `main`. `GITHUB_SHA` is then the tip of `main`, which is what the site serves. Current state: `main` already has step 2 (noindex regression, live), so the next run on `main` should be **red**. Then merge `demo/fix` (step 3, should be green) and `demo/cache-no-store` (step 4, neutral cache warning).
 
 To redo the whole demo you would have to reset `main`; that rewrites public history, so do it only before outreach and only as an explicit decision.
 
