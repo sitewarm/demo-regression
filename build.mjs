@@ -16,8 +16,8 @@ const siteUrl = (
 const commit =
   process.env.VERCEL_GIT_COMMIT_SHA || process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || 'local';
 
-// Only the production build should be indexable.
-const robots = process.env.SITE_ENV === 'production' ? 'index,follow' : 'noindex,nofollow';
+// Only builds that say they are staging are hidden from search engines.
+const robots = process.env.SITE_ENV === 'staging' ? 'noindex,nofollow' : 'index,follow';
 
 const layout = await readFile(new URL('src/layout.html', root), 'utf8');
 
