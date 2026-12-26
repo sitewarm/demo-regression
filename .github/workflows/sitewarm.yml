@@ -27,4 +27,5 @@ jobs:
         with:
           site-url: ${{ vars.SITEWARM_SITE_URL }}
           urls-file: .github/sitewarm-urls.csv
+          # Optional. Unset or empty = local mode without deploy history; the job still succeeds.
           site-token: ${{ secrets.SITEWARM_SITE_TOKEN }}

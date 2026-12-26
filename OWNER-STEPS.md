@@ -1,6 +1,6 @@
 # OWNER-STEPS
 
-For the person publishing this demo. Status 2026-12-25: steps 1 to 4 are done (public repo `sitewarm/demo-regression`, baseline on `main`, deployed at https://demo-regression.vercel.app with `SITE_URL` set on the host, secret `SITEWARM_SITE_TOKEN` and variable `SITEWARM_SITE_URL` on GitHub); the story replay (step 5) has not run. Run each block from the repo folder:
+For the person publishing this demo. Status 2026-12-25: steps 1 to 4 are done (public repo `sitewarm/demo-regression`, baseline on `main`, deployed at https://demo-regression.vercel.app with `SITE_URL` set on the host, variable `SITEWARM_SITE_URL` on GitHub; no `SITEWARM_SITE_TOKEN`, see steps 3 and 4); the story replay (step 5) has not run. Run each block from the repo folder:
 
 ```
 cd /Volumes/HomeEV/ernesto/repo/sitewarm/demo-regression
@@ -33,11 +33,17 @@ Both create GitHub `deployment_status` events, which is what the workflow listen
 
 CloudFront: use `examples/sitewarm-push.yml` instead (see its header comment) and deploy `dist/` with your own job.
 
-## 3. Add the site in Sitewarm
+## 3. Add the site in Sitewarm (optional, later)
+
+The demo runs without a site token (Action local mode): the Check on every deploy is posted and shows the verdict, but Sitewarm keeps no deploy history. Skip this step for now; do it when a Sitewarm site slot is free, and the history starts from the next deploy (earlier Checks are not back-filled).
+
 
 In the Sitewarm dashboard: add `SITE`, verify ownership (follow its instructions), and copy the site token (`swr_...`). Enable Slack alerts for the site if you want them in the screenshots (not covered by this repo).
 
-## 4. Set the secret and the variable
+## 4. Set the variable (and, later, the secret)
+
+Required now: the variable. Optional, only after step 3: the secret.
+
 
 ```
 gh secret set SITEWARM_SITE_TOKEN --repo OWNER/demo-regression
@@ -60,7 +66,7 @@ Every demo branch sits on top of the pinned `main` (branch `chore/pin-action-v1.
 
 Open each PR only when the previous one is merged and its Check is finished. `demo/fix` also contains the regression commit, so once step 2 is merged its PR shows only the fix (identical changes merge cleanly).
 
-Requirements: secret `SITEWARM_SITE_TOKEN` and variable `SITEWARM_SITE_URL` = `https://demo-regression.vercel.app` (no path) must exist before step 1, or the Check cannot post. Host deployment protection must be off.
+Requirements: variable `SITEWARM_SITE_URL` = `https://demo-regression.vercel.app` (no path) must exist before step 1, or the Check cannot post. `SITEWARM_SITE_TOKEN` is NOT required: with it unset the workflow still passes an empty `site-token`, the Action runs in local mode and skips the receipt step (verified in the Action's `action.yml` at v1.2.0: the receipt step runs only when `site-token` is non-empty, and `receipt-fail-on` defaults to `never`). The Check verdicts in the table are the same with or without a token. Host deployment protection must be off.
 
 A branch push alone creates only a preview deployment, which the Action skips (it runs for `production` only).
 
