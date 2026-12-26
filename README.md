@@ -4,23 +4,25 @@ A small, fictional coffee-shop website (5 static pages, `sitemap.xml`, `robots.t
 
 Everything here is inspectable: the site source, the workflow, the commits, and the Checks the Action posted on each commit.
 
-> **Status: pending first real run.** The expected outcomes below describe what the Action is designed to report. They are filled in with links and screenshots only after the commits have been deployed and checked for real. Until then, treat every "Check says" cell as an expectation, not a result.
+> **Status: real run completed (2026-12-25/26).** The Checks below are real: Sitewarm Action v1.2.0, push trigger on `main`, no site token (local mode, so no deploy history), measured from one GitHub Actions runner (PoP `iad1`) against `https://demo-regression.vercel.app`. Each Check checks 5 pages as desktop and mobile, so 10 URLs. Only the three merges below produced a Check; see the notes under the table.
 
 ## The story, commit by commit
 
 Run `git log --reverse --oneline` to see them in order.
 
-| # | Commit | What changes | What the Sitewarm Check should say | Real run |
+| # | Commit | What changes | What the Sitewarm Check reported | Real run |
 |---|---|---|---|---|
-| 1 | `feat: baseline coffee site` | The site, the workflow and the URL list | First run for the environment: it is the baseline, nothing is compared. Green, or neutral if some pages are not served from cache at the runner's point of presence. | pending first real run |
-| 2 | `content: refresh homepage copy and add a blog post` | Text only | Nothing got worse: green or neutral. | pending first real run |
-| 3 | `refactor: make the layout robots meta environment-aware` | **The regression.** The layout starts emitting `noindex,nofollow` unless the build sees `SITE_ENV=production`, a variable the host never sets | **Red.** All 5 checked pages became `noindex` since the previous deploy. Deploy history lists them as the worst pages. | pending first real run |
-| 4 | `fix: only noindex when SITE_ENV=staging` | Default flips back to indexable | Back to green or neutral; the pages show as recovered in deploy history. | pending first real run |
+| 1 | `feat: baseline coffee site` | The site, the workflow and the URL list | No Check: the workflow did not yet run on push to `main` (it was added later by `chore: trigger sitewarm on push to main`). | none |
+| 2 | `content: refresh homepage copy and add a blog post` | Text only | No Check, same reason (merge `9a44ef7` has no check runs). | none |
+| 3 | `refactor: make the layout robots meta environment-aware` | **The regression.** The layout starts emitting `noindex,nofollow` unless the build sees `SITE_ENV=production`, a variable the host never sets | **Failure (red).** Title: `10/10 HIT, 0 errors, 10 noindex, 0 regressions`. All 10 URLs (5 pages, desktop and mobile) answer `200` and are HITs, but every one carries `<meta name="robots" content="noindex,nofollow">`. Reported on merge `7db1ec9` (the first push after the push trigger was added, with the regression live; the regression merge `5d239cb` itself has no Check). | [Check](https://github.com/sitewarm/demo-regression/runs/160401044480) |
+| 4 | `fix: only noindex when SITE_ENV=staging` | Default flips back to indexable | **Success (green).** Title: `10/10 HIT, 0 errors, 0 noindex, 0 regressions`. Merge `98626d7`. | [Check](https://github.com/sitewarm/demo-regression/runs/160401755376) |
 
 A fifth, independent case: `chore: stop caching HTML at the edge` (branch `demo/cache-no-store`) changes `Cache-Control` on every page to `no-store`. Nothing breaks for visitors and every page stays indexable, but pages stop being served from the CDN cache.
 
-- With the pinned release (v1.2.0) the Check is red only for real breakage: 5xx, 4xx and `noindex`. A cache problem (a page that was a HIT and no longer is) is reported as a neutral warning, and an incomplete run is a warning too. So this change is **expected to show as a neutral warning, not red**.
-- Which page states a given CDN reports as HIT or MISS depends on the platform, so the exact wording of this case is verified only after a real run.
+- Real result on merge `202b092`: **neutral**, title `5/10 HIT, 0 errors, 0 noindex, 0 regressions` ([Check](https://github.com/sitewarm/demo-regression/runs/160402434549)). The 5 desktop URLs are `BYPASS` (`Cache-Control is no-store`); the 5 mobile URLs still count as HIT. Not red, as designed: with v1.2.0 only 5xx, 4xx and `noindex` are red.
+- Reproducibility note: the `x-vercel-cache` header on the bypassed pages still read `MISS`; the Action classified them as `BYPASS` from `Cache-Control: no-store`.
+
+**How these Checks were produced.** Run date 2026-12-25/26, Action v1.2.0, `push` trigger on `main`, no site token (local mode). All three Checks say "First run for this environment: this is the baseline, nothing to compare", so none shows "pages recovered" or "worst pages"; that needs a site token and deploy history. Check timestamps (UTC): 02:03:22 (regression), 02:05:24 (fix), 02:07:20 (no-store). The Check summaries list the first request as `MISS` for 5 desktop URLs and a `HIT` after a repeat; the Action reports this, it is not a regression.
 
 Why the regression is realistic: the diff is small, it reads as sensible ("do not index staging"), the site still renders and returns `200` everywhere, and nothing in a visual review or a status-code monitor changes. Search engines are the only ones who notice, days later.
 
@@ -47,7 +49,7 @@ You need a GitHub account, a Vercel or Cloudflare account, and a [Sitewarm](http
 2. Connect the repository to Vercel, or to Cloudflare Pages (build command `npm run build`, output directory `dist`).
 3. Optional: add your site in Sitewarm and verify it, then copy the site token (`swr_...`). Without a token the Action runs in local mode: it still checks the pages and posts the Check, it only does not keep deploy history.
 4. In the GitHub repository: variable `SITEWARM_SITE_URL` (for example `https://your-project.vercel.app`, no path) and, only if you have a token, secret `SITEWARM_SITE_TOKEN`.
-5. Merge the demo branches in the order of OWNER-STEPS step 5, waiting for each deploy and Check. Open the `sitewarm` Check on the regression merge.
+5. Merge the demo branches in the order of OWNER-STEPS step 5, waiting for each deploy and Check. Open the `sitewarm` Check on the regression commit (add the push trigger first, or the early merges get no Check).
 
 Full commands are in [OWNER-STEPS.md](OWNER-STEPS.md). Other hosts: the Action only needs a public URL. The active workflow runs on every push to `main` and waits until the site serves that commit (`/build.txt`), because the Vercel project here creates no GitHub Deployments. For a host that does create them (Cloudflare Pages), use `examples/sitewarm-deployment-status.yml`.
 
