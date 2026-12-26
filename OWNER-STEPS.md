@@ -54,7 +54,7 @@ The first command prompts for the token; do not paste it into files or shell his
 
 ## 5. Replay the story, one branch at a time
 
-Every demo branch sits on top of the pinned `main` (branch `chore/pin-action-v1.2.0`, merged first via /ship) and each merge to `main` triggers one production deploy and one `sitewarm` Check. Wait for the deploy and the Check to finish before merging the next one (the Check posts a few minutes after the deploy goes live). Use "Squash and merge" or "Merge"; never force-push `main`.
+Every demo branch sits on top of the pinned `main` (branch `chore/pin-action-v1.2.0`, merged first via /ship) and each merge to `main` triggers one production deploy and one `sitewarm` Check. Wait for the deploy and the Check to finish before merging the next one (the Check posts a few minutes after the deploy goes live). Merge steps 1 to 4 with **"Create a merge commit"**, not squash and not rebase: `demo/fix` is stacked on `demo/noindex-regression`, and after a squash of the regression its PR conflicts in `build.mjs` (verified in a local simulation; with merge commits it merges cleanly). The pin (step 0) and `demo/cache-no-store` can be squashed. Never force-push `main`.
 
 | Order | Merge into `main` | Expected Check |
 | --- | --- | --- |
