@@ -17,7 +17,7 @@ Run `git log --reverse --oneline` to see them in order.
 | 3 | `refactor: make the layout robots meta environment-aware` | **The regression.** The layout starts emitting `noindex,nofollow` unless the build sees `SITE_ENV=production`, a variable the host never sets | **Red.** All 5 checked pages became `noindex` since the previous deploy. Deploy history lists them as the worst pages. | pending first real run |
 | 4 | `fix: only noindex when SITE_ENV=staging` | Default flips back to indexable | Back to green or neutral; the pages show as recovered in deploy history. | pending first real run |
 
-A fifth, independent case: `chore: stop caching HTML at the edge` (branch `demo/cache-only`) changes `Cache-Control` on every page to `no-store`. Nothing breaks for visitors and every page stays indexable, but pages stop being served from the CDN cache.
+A fifth, independent case: `chore: stop caching HTML at the edge` (branch `demo/cache-no-store`) changes `Cache-Control` on every page to `no-store`. Nothing breaks for visitors and every page stays indexable, but pages stop being served from the CDN cache.
 
 - With the pinned release (v1.2.0) the Check is red only for real breakage: 5xx, 4xx and `noindex`. A cache problem (a page that was a HIT and no longer is) is reported as a neutral warning, and an incomplete run is a warning too. So this change is **expected to show as a neutral warning, not red**.
 - Which page states a given CDN reports as HIT or MISS depends on the platform, so the exact wording of this case is verified only after a real run.

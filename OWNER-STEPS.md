@@ -56,7 +56,7 @@ Every demo branch sits on top of the pinned `main` (branch `chore/pin-action-v1.
 | 1 | `demo/content` (text only) | Green or neutral. |
 | 2 | `demo/noindex-regression` (the regression) | **Red**: all 5 checked pages became `noindex`. |
 | 3 | `demo/fix` (stacked on 2: regression + fix) | Green (or neutral): pages recovered. |
-| 4 | `demo/cache-only` (`Cache-Control: no-store`) | **Neutral warning** (cache problem), not red. |
+| 4 | `demo/cache-no-store` (`Cache-Control: no-store`) | **Neutral warning** (cache problem), not red. |
 
 Open each PR only when the previous one is merged and its Check is finished. `demo/fix` also contains the regression commit, so once step 2 is merged its PR shows only the fix (identical changes merge cleanly).
 
